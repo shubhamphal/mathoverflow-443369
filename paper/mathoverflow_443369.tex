@@ -1,0 +1,877 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Zp}{\Z_p}
+\newcommand{\Fp}{\F_p}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fn}{\mathfrak{n}}
+\newcommand{\fsl}{\mathfrak{sl}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\leandecl}[2]{\texttt{#1} (line~#2)}
+
+\title[Just-Infinite Quotients of Linear Pro-$p$ Groups]{Just-Infinite Quotients of Pro-$p$ Groups Linear over a\\Complete Noetherian Local Ring}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 20E18, 20G25; Secondary 13J10, 20H25}
+\keywords{Pro-p groups, just-infinite groups, linearity over local rings, congruence
+subgroups, formal power series over p-adic integers}
+
+\begin{document}
+
+\begin{abstract}
+We resolve MathOverflow Question~443369 unconditionally in the negative for every prime $p$.
+For each prime $p$, set $d = 3$ when $p \ne 3$ and $d = 4$ when $p = 3$, so that $d \ge 3$
+and $p \nmid d$. Over the commutative complete Noetherian local integral domain
+$R = \Zp[[X]]$ of characteristic $0$ with maximal ideal $\fm = (p, X)$ and finite residue
+field $\Fp$, the first congruence subgroup $G = \SL_d^1(\Zp[[X]])$ is an infinite,
+topologically finitely generated pro-$p$ group that embeds continuously into $\GL_d(R)$, and
+its continuous quotient $G / K \cong \SL_d^1(\Fp[[X]])$ under entrywise reduction modulo $p$
+is just-infinite, yet $G / K$ admits no injective group homomorphism---continuous or even
+abstract---into $\GL_n(R)$ for any integer $n \ge 0$. All arguments are elementary,
+self-contained, and mechanically verified in Lean~4 with Mathlib using only the standard
+axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $p$ be a prime number and let $(R, \fm)$ be a commutative Noetherian local ring, assumed
+complete in its $\fm$-adic topology. A topological group $G$ is a \emph{pro-$p$ group}
+(\leandecl{IsProPGroup}{69}) if it is compact, Hausdorff, and totally disconnected and every
+quotient $G / N$ by an open normal subgroup $N \trianglelefteq G$ is a $p$-group; $G$ is
+\emph{topologically finitely generated} (\leandecl{IsTopFinitelyGenerated}{75}) if it
+contains a finite subset whose generated subgroup is dense in $G$. A topological group $G$
+is \emph{linear over $R$} (\leandecl{IsLinearOver}{85}) if there exist an integer $n \ge 0$
+and a continuous injective group homomorphism $G \hookrightarrow \GL_n(R)$, where $\GL_n(R)$
+carries the topology induced from the $\fm$-adic topology on $R$ via the embedding
+$g \mapsto (g, g^{-1}) \in M_n(R) \times M_n(R)$. Finally, a topological group $H$ is
+\emph{just-infinite} (\leandecl{IsJustInfinite}{80}) if $H$ is infinite and every quotient
+$H / N$ by a nontrivial closed normal subgroup $N \trianglelefteq H$ is finite
+(cf.\ Wilson~\cite{Wilson1998} and Klaas--Leedham-Green--Plesken~\cite{KLGP1997}).
+
+Linearity of pro-$p$ groups over complete Noetherian local rings has been studied
+extensively since Lazard's theory of $p$-adic analytic groups (see
+Dixon--du~Sautoy--Mann--Segal~\cite{DDMS1999} and du~Sautoy--Segal--Shalev~\cite{dSSS2000})
+and the introduction of $\Lambda$-analytic pro-$p$ groups by Lubotzky and
+Shalev~\cite{LubotzkyShalev1994}; see also Zubkov~\cite{Zubkov1987}, Pink~\cite{Pink1998},
+Barnea--Larsen~\cite{BarneaLarsen1999}, Jaikin-Zapirain's criteria for linearity of
+just-infinite and $R$-analytic pro-$p$ groups~\cite{JZ2002,JZ2006}, and recent results on
+linearity over local rings by Casals-Ruiz and Zozaya~\cite{CRZ2025}. In a February~2023
+MathOverflow discussion~\cite{MO440941}, Y.~de~Cornulier pointed out via a central quotient
+of the Heisenberg group over $\Zp[[t]]$ that a general continuous quotient of a pro-$p$
+group linear over $R$ need not remain linear over $R$, because taking a quotient can
+introduce $p$-torsion incompatible with characteristic~$0$. Motivated by that non-just-infinite
+example, MathOverflow Question~443369~\cite{MO443369} (asked in March~2023 and edited in
+December~2023) asks: if $G$ is an infinite, topologically finitely generated pro-$p$ group
+that is linear over a complete Noetherian local ring $R$, and $H = G / K$ is a just-infinite
+continuous quotient of $G$, must $H$ also be linear over $R$?
+
+We answer this question in the negative for \emph{every} prime $p$ (including both $p = 2$
+and $p = 3$), via a mixed-characteristic congruence-subgroup construction that rules out
+even arbitrary discontinuous embeddings $G / K \hookrightarrow \GL_n(R)$.
+
+\begin{theorem}[All-prime disproof]\label{thm:all-primes}
+Let $p$ be any prime, and set
+\[
+  d =
+  \begin{cases}
+    3 & \text{if } p \ne 3, \\
+    4 & \text{if } p = 3,
+  \end{cases}
+\]
+so that $d \ge 3$ and $p \nmid d$. Let $R = \Zp[[X]]$ with maximal ideal $\fm = (p, X)$, let
+\[
+  G = \SL_d^1(\Zp[[X]]) = \{g \in \SL_d(R) : g - I_d \in M_d(\fm)\}
+\]
+carry the subspace topology inherited from the $\fm$-adic topology on $M_d(R)$, and let
+$K = \ker(\pi)$, where $\pi : \SL_d^1(\Zp[[X]]) \to \SL_d^1(\Fp[[X]])$ is entrywise
+reduction modulo $p$. Then:
+\begin{enumerate}
+  \item $R$ is a commutative Noetherian local integral domain of characteristic $0$ with
+    finite residue field $\Fp$, complete in its $\fm$-adic topology;
+  \item $G$ is an infinite, topologically finitely generated pro-$p$ group \textup{(}admitting
+    a topological generating set of size $(2 d + 2)(d - 1)$, i.e.\ $16$ when $p \ne 3$ and
+    $30$ when $p = 3$\textup{)} and is continuously linear over $R$ via the inclusion
+    $G \hookrightarrow \GL_d(R)$;
+  \item $K$ is a closed normal subgroup of $G$, $\pi$ is continuous and surjective, and the
+    continuous quotient $G / K \cong \SL_d^1(\Fp[[X]])$ is just-infinite;
+  \item for every integer $n \ge 0$, there exists no injective group homomorphism
+    $G / K \to \GL_n(R)$; in particular, $G / K$ is not linear over $R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Negative resolution of MathOverflow~443369]\label{cor:main}
+Not every just-infinite continuous quotient of an infinite, topologically finitely generated
+pro-$p$ group linear over a complete Noetherian local ring $R$ is linear over $R$.
+\end{corollary}
+
+In \texttt{Mathoverflow443369.lean}, Theorem~\ref{thm:all-primes} is formalized as
+\leandecl{counterexample\_\allowbreak{}for\_\allowbreak{}all\_primes}{3297} (deduced from
+the general statement \leandecl{counterexample\_\allowbreak{}of\_not\_dvd}{3229} for all
+$d \ge 3$ with $p \nmid d$), and Corollary~\ref{cor:main} is proved as
+\leandecl{mathoverflow\_\allowbreak{}443369}{3321}.
+
+Working in degree $d \in \{3, 4\}$ with $p \nmid d$ avoids two small-prime obstacles that
+arise for $\SL_2^1$ at $p = 2$: first, for every pair of distinct indices $i \ne j$ there is
+a third index $k \notin \{i, j\}$, providing exact Steinberg commutators
+$[E_{i, k}(a), E_{k, j}(b)] = E_{i, j}(a b)$ with no division by $2$; second, because
+$p \nmid d$, the traceless Lie algebra
+$\fsl_d(\Fp) = \{B \in M_d(\Fp) : \mathrm{tr}(B) = 0\}$ contains no nonzero scalar matrices,
+so every nonzero element of $\fsl_d(\Fp)$ generates all of $\fsl_d(\Fp)$ under iterated Lie
+brackets with off-diagonal matrix units $e_{u, v}$ ($u \ne v$), uniformly across all primes
+$p \ge 2$. In Section~\ref{sec:discussion} we contrast this mixed-characteristic
+counterexample with the equal-characteristic subcase $R = \Fp[[t]]$, which remains open.
+
+\section{Adic Power Series Rings and Pro-\texorpdfstring{$p$}{p} Congruence Subgroups}\label{sec:adic}
+
+Fix a prime $p$, and denote by $R = \Zp[[X]]$ and $\overline{R} = \Fp[[X]]$ (with
+$\Fp = \Z/p\Z$) the univariate formal power series rings over the $p$-adic integers and the
+field of $p$ elements (\leandecl{PSeries}{96}, \leandecl{FSeries}{98}). Write
+$c_k(f)$ for the $X^k$-coefficient of a power series $f = \sum_{k \ge 0} c_k X^k$. Since a
+power series is a unit if and only if its constant term $c_0(f)$ is a unit, both $R$ and
+$\overline{R}$ are commutative local integral domains with respective maximal ideals
+\[
+  \fm = \{f \in R : p \mid c_0(f)\} = (p, X),
+  \qquad
+  \overline{\fm} = \{f \in \overline{R} : c_0(f) = 0\} = (X)
+\]
+(\leandecl{mem\_maxIdeal\_pseries}{111}, \leandecl{mem\_maxIdeal\_fseries}{231}). Evaluating
+$c_0$ shows that $R$ has characteristic~$0$ (\leandecl{pseries\_charZero}{100}), the residue
+field $R / \fm$ is isomorphic to $\Fp$, and $R$ is Noetherian because $\Zp$ is Noetherian
+(by Hilbert's basis theorem for formal power series).
+
+\begin{lemma}[Adic filtration, completeness, and compactness]\label{lem:adic}
+For every integer $r \ge 0$ and every $f = \sum_{k \ge 0} c_k X^k \in R$, one has
+$f \in \fm^r$ if and only if $p^{r - k} \mid c_k$ in $\Zp$ for every $0 \le k < r$
+\textup{(\leandecl{mem\_maxIdeal\_\allowbreak{}pseries\_pow}{135})}. Equipped with its
+$\fm$-adic topology, $R$ is $\fm$-adically complete, compact, Hausdorff, and totally
+disconnected \textup{(\leandecl{isAdicComplete\_pseries}{188},
+\leandecl{compactSpace\_pseries}{317})}. Likewise, for $f \in \overline{R}$ one has
+$f \in \overline{\fm}^r$ if and only if $c_k(f) = 0$ for all $0 \le k < r$, and
+$\overline{R}$ is compact, Hausdorff, and totally disconnected in its
+$\overline{\fm}$-adic topology \textup{(\leandecl{mem\_maxIdeal\_\allowbreak{}fseries\_pow}{236},
+\leandecl{isHausdorff\_fseries}{344}, \leandecl{compactSpace\_fseries}{352})}.
+\end{lemma}
+
+\begin{proof}
+We first prove the characterization of $\fm^r$. Suppose $f \in \fm^r$; we argue by induction
+on $r$ that $p^{r - k} \mid c_k(f)$ for all $0 \le k < r$. The case $r = 0$ is vacuous. For
+the step from $r$ to $r + 1$, by additivity it suffices to check products $g h$ with
+$g \in \fm^r$ and $h \in \fm$. Given $0 \le k < r + 1$, each summand
+$c_a(g) c_b(h)$ in $c_k(g h) = \sum_{a + b = k} c_a(g) c_b(h)$ satisfies
+$p^{r + 1 - k} \mid c_a(g) c_b(h)$: if $b = 0$, then $a = k$, and either $k < r$ (giving
+$p^{r - k} \mid c_k(g)$ and $p \mid c_0(h)$, hence $p^{r + 1 - k} \mid c_k(g) c_0(h)$) or
+$k = r$ (giving $p^1 \mid c_0(h)$); if $b \ge 1$, then $a = k - b < r$ and
+$r - a = r - k + b \ge r + 1 - k$, so $p^{r + 1 - k} \mid p^{r - a} \mid c_a(g)$.
+Conversely, if $c_k(f) = p^{r - k} q_k$ for all $0 \le k < r$, expand $f$ as
+(\leandecl{pseries\_decomp}{127})
+\[
+  f = \sum_{k=0}^{r-1} q_k \, p^{r - k} X^k + X^r \sum_{j \ge 0} c_{r + j}(f) X^j.
+\]
+Since $p \in \fm$ and $X \in \fm$ (\leandecl{Cp\_mem\_maxIdeal}{117},
+\leandecl{X\_mem\_maxIdeal\_pseries}{122}), each factor $p^{r - k} X^k$ and $X^r$ lies in
+$\fm^r$, so $f \in \fm^r$.
+
+It follows immediately that $R$ is $\fm$-adically Hausdorff: if $f \in \bigcap_{r \ge 0} \fm^r$,
+then for every $k \ge 0$ and every $m \ge 1$, membership $f \in \fm^{k + m}$ gives
+$p^m \mid c_k(f)$ in $\Zp$, whence $c_k(f) = 0$ and $f = 0$. Now let $(f_r)_{r \ge 0}$ be a
+coherent sequence in $R$ satisfying $f_r - f_s \in \fm^r$ for all $r \le s$. For each fixed
+$k \ge 0$, whenever $m \le m'$ we have $f_{k + m} - f_{k + m'} \in \fm^{k + m}$ and hence
+$p^m \mid c_k(f_{k + m}) - c_k(f_{k + m'})$ (\leandecl{padic\_mem\_maxIdeal\_pow}{107}). By
+$p$-adic completeness of $\Zp$, there exists $a_k \in \Zp$ such that
+$p^m \mid a_k - c_k(f_{k + m})$ for all $m \ge 0$. Set $f = \sum_{k \ge 0} a_k X^k \in R$.
+For any $r \ge 0$ and any $0 \le k < r$, putting $m = r - k \ge 1$ gives
+$k + m = r$, so $p^{r - k} \mid a_k - c_k(f_r)$; hence $f - f_r \in \fm^r$ for all
+$r \ge 0$, proving $\fm$-adic completeness.
+
+For compactness, equip $\prod_{k=0}^{\infty} \Zp$ with the product of the $p$-adic
+topologies, which is compact by compactness of $\Zp$ and Tychonoff's theorem. Because the
+subsets $\{z \in \Zp : p^m \mid z\}$ are open (\leandecl{isOpen\_padic\_dvd}{305}), the
+preimage of $\fm^r$ under the additive bijection
+$\Phi : \prod_{k=0}^{\infty} \Zp \to R$, $(a_k) \mapsto \sum_{k \ge 0} a_k X^k$, is the
+finite intersection $\bigcap_{k=0}^{r-1} \{a : p^{r - k} \mid a_k\}$, which is open. Thus
+$\Phi$ is continuous and $R = \Phi\bigl(\prod_{k=0}^{\infty} \Zp\bigr)$ is compact. Finally,
+in any adically topologized ring each $\fn^r$ is open and closed
+(\leandecl{isOpen\_and\_isClosed\_\allowbreak{}adic\_pow}{243}), so
+$\bigcap_{r \ge 0} \fn^r = \{0\}$ forces the clopen cosets of $\fn^r$ to separate distinct
+points, making the ring Hausdorff and totally disconnected
+(\leandecl{t2\_and\_totDisc\_\allowbreak{}of\_isHausdorff}{259}). The statements for
+$\overline{R}$ follow identically using the product of the discrete finite spaces $\Fp$.
+\end{proof}
+
+Now let $(A, \fn)$ be any commutative local ring endowed with its $\fn$-adic topology, and
+let $d \ge 1$. For each integer $r \ge 1$, define the level-$r$ congruence subgroup
+\[
+  \SL_d^r(A) = \{g \in \SL_d(A) : g - I_d \in M_d(\fn^r)\}.
+\]
+In particular, $\SL_d^1(A)$ is the first congruence subgroup (\leandecl{congSL}{476}), and
+for each $r \ge 1$ the subgroup $\SL_d^r(A)$ sits as a normal subgroup inside $\SL_d^1(A)$
+(\leandecl{congLevel}{497}): closure under multiplication follows from
+$g h - I_d = (g - I_d)(h - I_d) + (g - I_d) + (h - I_d)$ and
+$\fn^{2 r} \subseteq \fn^r$, closure under inversion from
+$g^{-1} - I_d = -g^{-1}(g - I_d)$, and normality from
+$x g x^{-1} - I_d = x(g - I_d) x^{-1}$ (\leandecl{mat\_mul\_mem\_ideal}{445},
+\leandecl{mat\_mul\_left\_mem\_ideal}{452}, \leandecl{mat\_mul\_right\_mem\_ideal}{459}). We
+endow $\SL_d^1(A)$ with the subspace topology inherited from $\SL_d(A)$, which agrees with
+that inherited from $M_d(A)$ because matrix inversion on $\SL_d(A)$ is given by the
+polynomial adjugate formula; the inclusion $\SL_d^1(A) \hookrightarrow M_d(A)$ is continuous
+(\leandecl{congSL\_val\_continuous}{518}), and so is the injective group homomorphism
+$\SL_d^1(A) \hookrightarrow \GL_d(A)$, showing that $\SL_d^1(A)$ is continuously linear over
+$A$ (\leandecl{congSL\_isLinearOver}{525}). Whenever $A$ is compact, Hausdorff, and totally
+disconnected, $\SL_d^1(A)$ is a closed subset of the compact space $M_d(A)$ (defined by the
+continuous conditions $\det(M) = 1$ and $M_{i, j} - \delta_{i, j} \in \fn$, as $\fn$ is
+closed and $A$ is Hausdorff) and hence is a compact, Hausdorff, totally disconnected
+topological group (\leandecl{congSL\_topProps}{549}). Moreover, the subgroups $\SL_d^r(A)$
+($r \ge 1$) form a neighborhood basis of $I_d$ in $\SL_d^1(A)$
+(\leandecl{exists\_congLevel\_le\_\allowbreak{}of\_mem\_nhds}{607}).
+
+\begin{proposition}[Pro-$p$ property and infiniteness]\label{prop:pro-p}
+For every prime $p$ and every integer $d \ge 1$, the group $G = \SL_d^1(\Zp[[X]])$ is a
+pro-$p$ group \textup{(\leandecl{isProPGroup\_\allowbreak{}congSL\_pseries}{644})}. When
+$d \ge 2$, both $\SL_d^1(\Zp[[X]])$ and $\SL_d^1(\Fp[[X]])$ are infinite
+\textup{(\leandecl{infinite\_congSL\_pseries}{1889},
+\leandecl{infinite\_congSL\_fseries}{1908})}.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:adic} and the discussion above, $G$ is a compact, Hausdorff, totally
+disconnected topological group. We show that $g^p \in \SL_d^{r+1}(R)$ whenever
+$g \in \SL_d^r(R)$ and $r \ge 1$. Write $g = I_d + Y$ with $Y \in M_d(\fm^r)$. Since $I_d$
+and $Y$ commute,
+\[
+  g^p - I_d = \sum_{t=1}^{p-1} \binom{p}{t} Y^t + Y^p.
+\]
+For each $1 \le t \le p - 1$, we have $p \mid \binom{p}{t}$, $p \in \fm$, and
+$Y^t \in M_d(\fm^{r t}) \subseteq M_d(\fm^r)$ (\leandecl{mat\_pow\_mem\_ideal}{466}), so
+$\binom{p}{t} Y^t \in M_d(\fm^{r+1})$. For the top term $Y^p$, we have $p \ge 2$ and
+$r \ge 1$, hence $r p \ge r + 1$ and $Y^p \in M_d(\fm^{r p}) \subseteq M_d(\fm^{r+1})$.
+Induction on $r \ge 1$ therefore gives $g^{p^{r-1}} \in \SL_d^r(R)$ for every $g \in G$. If
+$N \trianglelefteq G$ is any open normal subgroup, choose $r \ge 1$ with
+$\SL_d^r(R) \subseteq N$; then $(g N)^{p^{r-1}} = g^{p^{r-1}} N = N$ for all $g \in G$, so
+$G / N$ is a $p$-group. Finally, when $d \ge 2$, the matrices
+$I_d + X^{k+1} e_{0, 1}$ ($k \in \N$) lie in $\SL_d^1(R)$ (respectively
+$\SL_d^1(\overline{R})$) and are pairwise distinct because the monomials $X^{k+1}$ have
+distinct degrees.
+\end{proof}
+
+\section{Topological Finite Generation and Surjective Mod-\texorpdfstring{$p$}{p} Reduction}\label{sec:topfg}
+
+Let $(A, \fn)$ be a commutative local ring and let $d \ge 1$. For distinct indices
+$i \ne j$ in $\{0, \dots, d - 1\}$ and $a \in \fn$, define the elementary transvection
+$E_{i, j}(a) = I_d + a e_{i, j} \in \SL_d^1(A)$ (\leandecl{elemSL}{749}), which satisfies
+$E_{i, j}(0) = I_d$, $E_{i, j}(a + b) = E_{i, j}(a) E_{i, j}(b)$,
+$E_{i, j}(a)^{-1} = E_{i, j}(-a)$, and $E_{i, j}(a)^m = E_{i, j}(m a)$ for $m \in \N$
+(\leandecl{elemSL\_mul}{765}, \leandecl{elemSL\_inv}{775},
+\leandecl{elemSL\_pow\_nat}{783}), as well as the Steinberg commutator relation
+\begin{equation}\label{eq:steinberg}
+  \bigl[E_{i, k}(a), \, E_{k, j}(b)\bigr]
+  = E_{i, k}(a) E_{k, j}(b) E_{i, k}(-a) E_{k, j}(-b)
+  = E_{i, j}(a b)
+\end{equation}
+for all pairwise distinct $i, j, k$ and all $a, b \in \fn$
+(\leandecl{elemSL\_comm\_steinberg}{798}). Notice also that every element $u = 1 + a$ with
+$a \in \fn$ is a unit of $A$ whose inverse satisfies $u^{-1} - 1 = -u^{-1} a \in \fn$
+(\leandecl{unitOneAdd}{846}, \leandecl{unit\_inv\_sub\_one\_mem}{859}). For distinct
+$i \ne j$ and any unit $u \in A^{\times}$ with $u - 1 \in \fn$, let $D_{i, j}(u) \in \SL_d^1(A)$
+denote the diagonal matrix with entry $u$ at $(i, i)$, entry $u^{-1}$ at $(j, j)$, and $1$
+at all other diagonal positions (\leandecl{diagSL}{871}); then
+$D_{i, j}(u v) = D_{i, j}(u) D_{i, j}(v)$ and $D_{i, j}(u)^{-1} = D_{i, j}(u^{-1})$
+(\leandecl{diagSL\_mul}{898}, \leandecl{diagSL\_inv}{923}).
+
+\begin{lemma}[Four-factor diagonal identity and Gaussian generation]\label{lem:gauss}
+Let $(A, \fn)$ be a commutative local ring and let $d \ge 1$.
+\begin{enumerate}
+  \item For every pair of distinct indices $i \ne j$ and all $a, b \in \fn$, the element
+    $u = 1 + a b$ is a unit with $u - 1 \in \fn$ and satisfies
+    \textup{(\leandecl{diagSL\_one\_add\_mul}{941})}
+    \begin{equation}\label{eq:whitehead}
+      D_{i, j}(1 + a b)
+      = E_{i, j}(a) \, E_{j, i}(b) \, E_{i, j}(-u^{-1} a) \, E_{j, i}(-u b).
+    \end{equation}
+  \item As an abstract group, $\SL_d^1(A)$ is generated by the transvections $E_{i, j}(a)$
+    \textup{(}$i \ne j$, $a \in \fn$\textup{)} together with the diagonal matrices
+    $D_{0, j}(u)$ \textup{(}$1 \le j \le d - 1$, $u \in 1 + \fn$\textup{)}
+    \textup{(\leandecl{congSL\_eq\_top\_\allowbreak{}of\_elem\_and\_diag}{1111})}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $a, b \in \fn$, both $-u^{-1} a$ and $-u b$ lie in $\fn$. On basis vectors other
+than $i$ and $j$, all four transvections act trivially; on the two-dimensional block indexed
+by $(i, j)$, direct multiplication using $u = 1 + a b$ and $1 - u^{-1} a b = u^{-1}$ gives
+\[
+  \begin{pmatrix} 1 & a \\ 0 & 1 \end{pmatrix}
+  \begin{pmatrix} 1 & 0 \\ b & 1 \end{pmatrix}
+  \begin{pmatrix} 1 & -u^{-1} a \\ 0 & 1 \end{pmatrix}
+  \begin{pmatrix} 1 & 0 \\ -u b & 1 \end{pmatrix}
+  = \begin{pmatrix} u & 0 \\ b & u^{-1} \end{pmatrix}
+    \begin{pmatrix} 1 & 0 \\ -u b & 1 \end{pmatrix}
+  = \begin{pmatrix} u & 0 \\ 0 & u^{-1} \end{pmatrix}.
+\]
+
+(2) Let $L \le \SL_d^1(A)$ be any subgroup containing all such $E_{i, j}(a)$ and
+$D_{0, j}(u)$, and take $g \in \SL_d^1(A)$. We clear off-diagonal entries of $g$ inductively
+for $k = 0, 1, \dots, d - 1$. Suppose $g_{a, b} = 0$ whenever $a \ne b$ and
+$\min(a, b) < k$. Because $g \in \SL_d^1(A)$, the pivot $v = g_{k, k}$ belongs to
+$1 + \fn \subseteq A^{\times}$, while $g_{i, k}, g_{k, j} \in \fn$ for all $i, j > k$.
+Left-multiplying $g$ by $\prod_{i > k} E_{i, k}(-g_{i, k} v^{-1}) \in L$ zeroes all entries
+below $(k, k)$ in column $k$, and then right-multiplying by
+$\prod_{j > k} E_{k, j}(-v^{-1} g_{k, j}) \in L$ zeroes all entries to the right of
+$(k, k)$ in row $k$, preserving the vanishing of all off-diagonal entries with
+$\min(a, b) < k$. After step $k = d - 1$, we reach a diagonal matrix
+$h = \mathrm{diag}(u_0, u_1, \dots, u_{d-1}) \in \SL_d^1(A)$ with $u_j \in 1 + \fn$ and
+$\prod_{j=0}^{d-1} u_j = \det(h) = 1$. Multiplying $h$ by
+$\prod_{j=1}^{d-1} D_{0, j}(u_j) \in L$ replaces each entry $u_j$ ($j \ge 1$) by
+$u_j u_j^{-1} = 1$ and replaces $u_0$ by $u_0 \prod_{j=1}^{d-1} u_j = 1$, producing $I_d$.
+Hence $h \in L$ and therefore $g \in L$.
+\end{proof}
+
+\begin{proposition}[Finite generation; \leandecl{isTopFinitelyGenerated\_\allowbreak{}congSL\_\allowbreak{}pseries}{1446}]\label{prop:topfg}
+For every prime $p$ and every integer $d \ge 3$, the group $G = \SL_d^1(\Zp[[X]])$ is
+topologically generated by the finite set of $(2 d + 2)(d - 1)$ elements
+\[
+  S = \bigl\{E_{i, j}(p), \, E_{i, j}(X) : 0 \le i, j < d, \; i \ne j\bigr\}
+    \cup \bigl\{D_{0, j}(1 + p), \, D_{0, j}(1 + X) : 1 \le j < d\bigr\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $L = \overline{\langle S \rangle}$ be the topological closure in $G$ of the subgroup
+generated by $S$; since $G$ is a topological group, $L$ is a closed subgroup of $G$
+containing $S$.
+
+\emph{Step 1: All transvections lie in $L$.} By induction on $m = a + b \ge 1$, we verify
+that $E_{i, j}(p^a X^b) \in L$ for all $i \ne j$ and all $a, b \in \N$ with $a + b \ge 1$.
+When $a + b = 1$, either $(a, b) = (1, 0)$ or $(a, b) = (0, 1)$, so $E_{i, j}(p^a X^b) \in S$.
+When $a + b \ge 2$, use $d \ge 3$ to choose $k \notin \{i, j\}$
+(\leandecl{exists\_distinct\_third}{1396}): if $a \ge 1$, then $a - 1 + b \ge 1$ and
+\eqref{eq:steinberg} gives $E_{i, j}(p^a X^b) = [E_{i, k}(p), E_{k, j}(p^{a-1} X^b)] \in L$;
+if $a = 0$, then $b \ge 2$ and
+$E_{i, j}(X^b) = [E_{i, k}(X^{b-1}), E_{k, j}(X)] \in L$. Taking natural-number powers gives
+$E_{i, j}(m p^a X^b) \in L$ for every $m \in \N$. For any $z \in \Zp$ and $r \ge 1$, choose
+$m_r \in \N$ with $p^r \mid z - m_r$ (\leandecl{exists\_nat\_approx\_padic}{1409}); then
+$(z - m_r) p^a X^b \in p^r R \subseteq \fm^r$, so
+$E_{i, j}(m_r p^a X^b) \to E_{i, j}(z p^a X^b)$ in $G$ (\leandecl{tendsto\_elemSL}{1426}) and
+$E_{i, j}(z p^a X^b) \in L$ by closedness of $L$. Now let $f = \sum_{k \ge 0} c_k X^k \in \fm$,
+and write $c_0 = p z_0$ with $z_0 \in \Zp$. For each $N \ge 0$, the partial sum
+$f_N = z_0 p + \sum_{k=1}^N c_k X^k$ satisfies $E_{i, j}(f_N) \in L$ and
+$f - f_N \in X^{N+1} R \subseteq \fm^{N+1}$, so $E_{i, j}(f_N) \to E_{i, j}(f)$ and
+$E_{i, j}(f) \in L$.
+
+\emph{Step 2: Diagonal matrices over $1 + \fm^2$ lie in $L$.} Fix $1 \le j < d$. By
+Step~1 and~\eqref{eq:whitehead}, $D_{0, j}(1 + a b) \in L$ for all $a, b \in \fm$. Given any
+unit $u \in R^{\times}$ with $u - 1 \in \fm^2$, Lemma~\ref{lem:adic} gives
+$c_0(u - 1) = p^2 q_0$ and $c_1(u - 1) = p q_1$ for some $q_0, q_1 \in \Zp$, so
+\[
+  u - 1 = p^2 q_0 + p q_1 X + X^2 h = p v_1 + X v_2,
+\]
+where $v_1 = p q_0 + q_1 X \in \fm$ and $v_2 = X h \in \fm$. Since $1 + p v_1 \in 1 + \fm$
+is a unit, we may factor
+\[
+  u = (1 + p v_1)\bigl(1 + X (1 + p v_1)^{-1} v_2\bigr),
+\]
+with $(1 + p v_1)^{-1} v_2 \in \fm$, giving
+$D_{0, j}(u) = D_{0, j}(1 + p v_1) \, D_{0, j}\bigl(1 + X(1 + p v_1)^{-1} v_2\bigr) \in L$.
+
+\emph{Step 3: All diagonal matrices over $1 + \fm$ lie in $L$.} Let $u \in R^{\times}$ with
+$u - 1 \in \fm$, and write $c_0(u - 1) = p z_0$. Choose $t \in \N$ with
+$p \mid z_0 - t$. Since $(1 + p)^t \equiv 1 + t p \pmod{p^2}$, the unit
+$u_1 = (1 + p)^{-t} u$ satisfies $p^2 \mid c_0(u_1 - 1)$. Next choose $s \in \N$ with
+$p \mid c_1(u_1 - 1) - s$. Because $(1 + X)^s$ has constant term $1$ and $X$-coefficient
+$s$, the unit $u_2 = (1 + X)^{-s} u_1$ satisfies $c_0(u_2 - 1) = c_0(u_1 - 1) \in p^2 \Zp$
+and $c_1(u_2 - 1) = c_1(u_1 - 1) - s c_0(u_1) \equiv c_1(u_1 - 1) - s \equiv 0 \pmod{p}$
+(as $c_0(u_1) \equiv 1 \pmod{p^2}$). By Lemma~\ref{lem:adic}, $u_2 - 1 \in \fm^2$, so
+$D_{0, j}(u_2) \in L$ by Step~2, and therefore
+$D_{0, j}(u) = D_{0, j}(1 + p)^t D_{0, j}(1 + X)^s D_{0, j}(u_2) \in L$. Lemma~\ref{lem:gauss}(2)
+now yields $L = G$, i.e.\ $\langle S \rangle$ is dense in $G$.
+\end{proof}
+
+\begin{proposition}[Continuous surjective mod-$p$ reduction]\label{prop:red}
+Let $\rho : R \to \overline{R}$ be coefficientwise reduction modulo $p$
+\textup{(\leandecl{redSeries}{378})}. For every $d \ge 1$, entrywise application of $\rho$
+defines a continuous surjective group homomorphism
+$\pi : \SL_d^1(\Zp[[X]]) \to \SL_d^1(\Fp[[X]])$ \textup{(\leandecl{redCongSL}{1928},
+\leandecl{continuous\_redCongSL}{1943}, \leandecl{surjective\_redCongSL}{1953})}. Its kernel
+$K = \ker(\pi)$ is a closed normal subgroup of $G = \SL_d^1(\Zp[[X]])$, and the induced map
+$G / K \xrightarrow{\sim} \SL_d^1(\Fp[[X]])$ is an isomorphism of topological groups.
+\end{proposition}
+
+\begin{proof}
+For every $r \ge 1$ and $f \in \fm^r$, Lemma~\ref{lem:adic} gives $p^{r - k} \mid c_k(f)$
+and hence $p \mid c_k(f)$ for all $0 \le k < r$, so $c_k(\rho(f)) = 0$ for all $k < r$,
+i.e.\ $\rho(f) \in \overline{\fm}^r$ (\leandecl{redSeries\_mem\_maxIdeal\_pow}{397}). Thus
+$\rho$ is continuous for the respective adic topologies (\leandecl{continuous\_redSeries}{409})
+and maps $\fm$ into $\overline{\fm}$ (\leandecl{redSeries\_mem\_maxIdeal}{390}). Since $\rho$
+is a ring homomorphism, entrywise application preserves matrix products, determinants, and
+congruence to $I_d$, making $\pi$ a continuous group homomorphism; as $\SL_d^1(\overline{R})$
+is Hausdorff, $K = \pi^{-1}(\{I_d\})$ is closed in $G$.
+
+For surjectivity, observe that $\rho(\fm) = \overline{\fm}$
+(\leandecl{exists\_lift\_maxIdeal}{424}): given $\bar{f} = \sum_{k \ge 1} \bar{a}_k X^k \in
+\overline{\fm}$, lift each $\bar{a}_k \in \Fp$ to $a_k \in \Zp$ and set
+$f = \sum_{k \ge 1} a_k X^k \in \fm$, so $\rho(f) = \bar{f}$. Consequently, every transvection
+$E_{i, j}(\bar{f}) \in \SL_d^1(\overline{R})$ lifts to $E_{i, j}(f) \in G$, and every
+diagonal generator $D_{0, j}(1 + \bar{f}) \in \SL_d^1(\overline{R})$ lifts to
+$D_{0, j}(1 + f) \in G$. By Lemma~\ref{lem:gauss}(2) applied to $(\overline{R}, \overline{\fm})$,
+$\pi$ is surjective. Finally, the induced algebraic isomorphism
+$G / K \to \SL_d^1(\overline{R})$ is a continuous bijection from the compact quotient $G / K$
+to the Hausdorff space $\SL_d^1(\overline{R})$, hence a homeomorphism and a topological
+group isomorphism.
+\end{proof}
+
+\section{Uniform Lie Generation and Just-Infiniteness of \texorpdfstring{$\SL_d^1(\Fp[[X]])$}{SLd1(Fp[[X]])}}\label{sec:ji}
+
+Abbreviate $H = \SL_d^1(\Fp[[X]])$ and $H_r = \SL_d^r(\Fp[[X]])$ for $r \ge 1$. By
+Lemma~\ref{lem:adic}, an element $g \in H$ lies in $H_r$ if and only if
+$c_k((g - I_d)_{i, j}) = 0$ for all $0 \le i, j < d$ and all $0 \le k < r$
+(\leandecl{hasDepth}{2019}). For any $g \in H_r$, define its depth-$r$ leading matrix
+$L_r(g) \in M_d(\Fp)$ by $L_r(g)_{i, j} = c_r((g - I_d)_{i, j})$ (\leandecl{leadMat}{2022}).
+
+\begin{lemma}[Filtration and commutator calculus on $H$]\label{lem:lead}
+Let $r, s \ge 1$ and $g, h \in H$.
+\begin{enumerate}
+  \item If $g \ne I_d$, there exists $r \ge 1$ with $g \in H_r$ and $L_r(g) \ne 0$
+    \textup{(\leandecl{exists\_exact\_depth}{2033})}.
+  \item If $g \in H_r$, then $\mathrm{tr}(L_r(g)) = 0$, so $L_r(g) \in \fsl_d(\Fp)$
+    \textup{(\leandecl{leadMat\_trace\_zero}{2108})}.
+  \item If $g, h \in H_r$, then $g h \in H_r$ with $L_r(g h) = L_r(g) + L_r(h)$, and
+    $g^{-1} \in H_r$ with $L_r(g^{-1}) = -L_r(g)$ \textup{(\leandecl{hasDepth\_mul}{2146},
+    \leandecl{hasDepth\_inv}{2176})}.
+  \item If $g \in H_r$, $u \ne v$, and $c \in \Fp$, then the commutator
+    $[E_{u, v}(c X^s), g]$ lies in $H_{r + s}$ and satisfies
+    \textup{(\leandecl{hasDepth\_comm\_elem}{2200})}
+    \[
+      L_{r + s}\bigl([E_{u, v}(c X^s), \, g]\bigr)
+      = c \, \bigl(e_{u, v} L_r(g) - L_r(g) e_{u, v}\bigr).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $g \ne I_d$, some entry of $g - I_d$ is nonzero, so the set of $k \ge 0$ with
+$L_k(g) \ne 0$ is nonempty; its least element $r$ satisfies $r \ge 1$ because $g \in H_1$
+(\leandecl{hasDepth\_one}{2026}), $g \in H_r$, and $L_r(g) \ne 0$.
+
+(2) Write $1 = \det(g) = \sum_{\sigma \in S_d} \mathrm{sgn}(\sigma) \prod_i g_{\sigma(i), i}$
+and extract the $X^r$-coefficient. Every permutation $\sigma \ne \mathrm{id}$ satisfies
+$\sigma(i_1) \ne i_1$ and $\sigma(i_2) \ne i_2$ for at least two distinct indices $i_1, i_2$,
+so $\prod_i g_{\sigma(i), i}$ lies in $(X^{2 r})$ and has zero $X^r$-coefficient (as
+$2 r > r$). For $\sigma = \mathrm{id}$, since $(g - I_d)_{i, i} \in (X^r)$ and $r \ge 1$,
+induction gives $c_r\bigl(\prod_{i=0}^{d-1} (1 + (g - I_d)_{i, i})\bigr)
+= \sum_{i=0}^{d-1} c_r((g - I_d)_{i, i}) = \mathrm{tr}(L_r(g))$
+(\leandecl{coeff\_prod\_one\_add}{2061}). Comparing with $c_r(1) = 0$ yields
+$\mathrm{tr}(L_r(g)) = 0$.
+
+(3) Write $g h - I_d = (g - I_d)(h - I_d) + (g - I_d) + (h - I_d)$. Since
+$(g - I_d)(h - I_d)$ has all entries in $(X^{2 r}) \subseteq (X^{r+1})$, we obtain
+$g h \in H_r$ and $L_r(g h) = L_r(g) + L_r(h)$. Because $H_r$ is a subgroup, $g^{-1} \in H_r$,
+and $0 = L_r(I_d) = L_r(g g^{-1}) = L_r(g) + L_r(g^{-1})$.
+
+(4) Set $e = E_{u, v}(c X^s) = I_d + c X^s e_{u, v}$, $Y = g - I_d$, and $Z = g^{-1} - I_d$,
+so $e^{-1} = I_d - c X^s e_{u, v}$ and both $Y$ and $Z$ have all entries in $(X^r)$.
+Expanding $[e, g] - I_d = (e g e^{-1} - g) g^{-1}$ gives
+\[
+  [e, g] - I_d
+  = c X^s (e_{u, v} Y - Y e_{u, v})
+    - c^2 X^{2 s} e_{u, v} Y e_{u, v}
+    + c X^s (e_{u, v} Y - Y e_{u, v}) Z
+    - c^2 X^{2 s} e_{u, v} Y e_{u, v} Z.
+\]
+Since $r, s \ge 1$, the second, third, and fourth terms have entries in $(X^{r + 2 s})$,
+$(X^{2 r + s})$, and $(X^{2 r + 2 s})$, all contained in $(X^{r + s + 1})$, while the first
+term has entries in $(X^{r + s})$ with $X^{r + s}$-coefficient
+$c(e_{u, v} L_r(g) - L_r(g) e_{u, v})$.
+\end{proof}
+
+\begin{lemma}[Uniform $\fsl_d(\Fp)$ generation across all primes]\label{lem:lie}
+Assume $d \ge 3$ and $p \nmid d$, and let $N \trianglelefteq H$ be a nontrivial normal
+subgroup. There exists $m \ge 1$ such that for every integer $\ell \ge m + 4$ and every
+traceless matrix $C \in \fsl_d(\Fp)$, there exists $h \in N \cap H_{\ell}$ with
+$L_{\ell}(h) = C$ \textup{(\leandecl{exists\_any\_traceless\_\allowbreak{}in\_normal}{2516})}.
+\end{lemma}
+
+\begin{proof}
+Pick $g_0 \in N \setminus \{I_d\}$, and apply Lemma~\ref{lem:lead}(1)--(2) to obtain
+$r \ge 1$ with $g_0 \in H_r$ and $0 \ne B = L_r(g_0) \in \fsl_d(\Fp)$. By normality of $N$,
+$[E_{u, v}(c X^s), g] \in N$ for every $g \in N$, every $u \ne v$, every $c \in \Fp$, and
+every $s \ge 1$. Write $[M_1, M_2] = M_1 M_2 - M_2 M_1$ on $M_d(\Fp)$, so
+$[e_{u, v}, M]_{a, b} = \delta_{a, u} M_{v, b} - \delta_{b, v} M_{a, u}$
+(\leandecl{lie\_bracket\_single}{2330}).
+
+We first realize a single root matrix $e_{a, b}$ ($a \ne b$) at some depth $m \ge 1$
+(\leandecl{exists\_pure\_root\_\allowbreak{}in\_normal}{2354}):
+\begin{itemize}
+  \item \emph{Case 1: $B$ has a nonzero off-diagonal entry $B_{k, i} \ne 0$ ($k \ne i$).}
+    Since $d \ge 3$, choose $j \notin \{k, i\}$. Three successive brackets with $s = 1$ give
+    \[
+      \bigl[e_{j, k}, \, [e_{i, j}, \, [e_{j, k}, \, B]]\bigr]
+      = B_{k, i} e_{j, k} - B_{k, j} e_{i, k}
+    \]
+    (explicitly: $[e_{j, k}, B]$ has $(j, i)$-entry $B_{k, i}$ and $(j, j)$-entry $B_{k, j}$;
+    bracketing with $e_{i, j}$ yields a matrix whose $k$-th row is zero, $(i, i)$-entry is
+    $B_{k, i}$, and $(i, j)$-entry is $B_{k, j} - B_{i, i}$; a second bracket with $e_{j, k}$
+    kills every entry outside column $k$ and leaves $B_{k, i} e_{j, k} - B_{k, j} e_{i, k}$,
+    with no factor of $2$). If $B_{k, j} = 0$, scaling the third step by $B_{k, i}^{-1}$ and
+    using Lemma~\ref{lem:lead}(4) yields an element of $N \cap H_{r + 3}$ with leading
+    matrix $e_{j, k}$. If $B_{k, j} \ne 0$, one more commutator with
+    $E_{j, i}(-B_{k, j}^{-1} X)$ yields leading matrix
+    $-B_{k, j}^{-1}[e_{j, i}, B_{k, i} e_{j, k} - B_{k, j} e_{i, k}] = e_{j, k}$ in
+    $N \cap H_{r + 4}$.
+  \item \emph{Case 2: $B$ is diagonal.} Not all diagonal entries $B_{i, i}$ are equal: if
+    $B_{i, i} = \lambda$ for all $i$, then $0 = \mathrm{tr}(B) = d \lambda$, and since
+    $p \nmid d$ forces $d \ne 0$ in $\Fp$, we get $\lambda = 0$ and $B = 0$, a contradiction.
+    Choose $i \ne j$ with $B_{j, j} - B_{i, i} \ne 0$. Then
+    $[E_{i, j}((B_{j, j} - B_{i, i})^{-1} X), g_0] \in N \cap H_{r + 1}$ has leading matrix
+    $(B_{j, j} - B_{i, i})^{-1}[e_{i, j}, B] = e_{i, j}$.
+\end{itemize}
+
+Thus we have $m \ge 1$, distinct indices $a \ne b$, and $g_{\star} \in N \cap H_m$ with
+$L_m(g_{\star}) = e_{a, b}$. Observe the transition rules: for $v \notin \{a, b\}$,
+$[-c e_{b, v}, e_{a, b}] = c e_{a, v}$; and for $u \notin \{a, b\}$,
+$[c e_{u, a}, e_{a, b}] = c e_{u, b}$. Given any $\ell \ge m + 3$, any $u \ne v$, and any
+$c \in \Fp$, choosing an auxiliary index $w \notin \{a, b\}$ allows us to pass from
+$e_{a, b}$ at depth $m$ to $c e_{u, v}$ at depth $\ell$ in at most three steps:
+\begin{itemize}
+  \item $u = a$, $v \ne b$: one step ($m \to \ell$);
+  \item $u \ne a$, $v = b$: one step ($m \to \ell$);
+  \item $(u, v) = (a, b)$: two steps $e_{a, b} \to e_{a, w} \to c e_{a, b}$
+    ($m \to m + 1 \to \ell$);
+  \item $u \ne a$, $v \notin \{a, b\}$: two steps $e_{a, b} \to e_{a, v} \to c e_{u, v}$
+    ($m \to m + 1 \to \ell$);
+  \item $u \notin \{a, b\}$, $v = a$: two steps $e_{a, b} \to e_{u, b} \to c e_{u, a}$
+    ($m \to m + 1 \to \ell$);
+  \item $(u, v) = (b, a)$: three steps
+    $e_{a, b} \to e_{a, w} \to e_{b, w} \to c e_{b, a}$
+    ($m \to m + 1 \to m + 2 \to \ell$).
+\end{itemize}
+Now assume $\ell \ge m + 4$. For every $1 \le j < d$ and $c \in \Fp$, we have
+$\ell - 1 \ge m + 3$, so we can realize $e_{0, j}$ in $N \cap H_{\ell - 1}$ and take its
+commutator with $E_{j, 0}(-c X)$ to realize
+$-c[e_{j, 0}, e_{0, j}] = c(e_{0, 0} - e_{j, j})$ in $N \cap H_{\ell}$. Finally, any
+$C \in \fsl_d(\Fp)$ satisfies $C_{0, 0} = -\sum_{j=1}^{d-1} C_{j, j}$ and decomposes as
+\[
+  C = \sum_{u \ne v} C_{u, v} e_{u, v}
+    + \sum_{j=1}^{d-1} (-C_{j, j})(e_{0, 0} - e_{j, j}).
+\]
+Taking the product of the corresponding elements of $N \cap H_{\ell}$ and applying
+Lemma~\ref{lem:lead}(3) produces $h \in N \cap H_{\ell}$ with $L_{\ell}(h) = C$.
+\end{proof}
+
+\begin{proposition}[Just-infiniteness; \leandecl{isJustInfinite\_\allowbreak{}congSL\_fseries}{2696}]\label{prop:ji}
+For every prime $p$ and every integer $d \ge 3$ with $p \nmid d$, the topological group
+$H = \SL_d^1(\Fp[[X]])$ is just-infinite, and hence so is the quotient $G / K$ of
+Proposition~\ref{prop:red}.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:pro-p}, $H$ is infinite. Let $N \trianglelefteq H$ be a nontrivial
+closed normal subgroup, choose $m \ge 1$ as in Lemma~\ref{lem:lie}, and set $M = m + 4$. We
+claim $H_M \subseteq N$. Take any $g \in H_M$. Construct a sequence $(n_t)_{t \ge 0}$ in $N$
+with $n_t^{-1} g \in H_{M + t}$ recursively: set $n_0 = I_d \in N$; given $n_t \in N$ with
+$n_t^{-1} g \in H_{M + t}$, we have $L_{M + t}(n_t^{-1} g) \in \fsl_d(\Fp)$ by
+Lemma~\ref{lem:lead}(2) and $M + t \ge m + 4$, so Lemma~\ref{lem:lie} furnishes
+$h_t \in N \cap H_{M + t}$ with $L_{M + t}(h_t) = L_{M + t}(n_t^{-1} g)$. Put
+$n_{t + 1} = n_t h_t \in N$. By Lemma~\ref{lem:lead}(3), the element
+$n_{t + 1}^{-1} g = h_t^{-1}(n_t^{-1} g)$ lies in $H_{M + t}$ and has vanishing depth-$(M+t)$
+leading matrix $-L_{M + t}(h_t) + L_{M + t}(n_t^{-1} g) = 0$, so
+$n_{t + 1}^{-1} g \in H_{M + t + 1}$. Writing
+$n_t - g = -n_t(n_t^{-1} g - I_d) \in M_d(\overline{\fm}^{M + t})$ shows that $n_t \to g$ in
+$H$; since $N$ is closed, $g \in N$, proving $H_M \subseteq N$.
+
+Next, define $\tau : H \to M_d\bigl(\{0, \dots, M - 1\} \to \Fp\bigr)$ by sending $g$ to
+$(i, j) \mapsto \bigl(k \mapsto c_k(g_{i, j})\bigr)$. If $\tau(g_1) = \tau(g_2)$, then
+$g_1 - g_2 \in M_d(\overline{\fm}^M)$, so
+$g_1^{-1} g_2 - I_d = -g_1^{-1}(g_1 - g_2) \in M_d(\overline{\fm}^M)$, hence
+$g_1^{-1} g_2 \in H_M \subseteq N$ and $g_1 N = g_2 N$. Since the codomain of $\tau$ is
+finite (of cardinality $p^{d^2 M}$), the quotient $H / N$ is finite. Thus $H$ is
+just-infinite. Because just-infiniteness is preserved by topological group isomorphisms
+(\leandecl{isJustInfinite\_\allowbreak{}of\_topMulEquiv}{2780}), Proposition~\ref{prop:red}
+implies that $G / K$ is also just-infinite.
+\end{proof}
+
+\section{Elementary Abelian \texorpdfstring{$p$}{p}-Rank and Proof of the Main Results}\label{sec:nonlin}
+
+\begin{lemma}[Characteristic-$0$ elementary abelian $p$-rank bound; \leandecl{card\_comm\_exp\_p\_le}{2881}]\label{lem:prank}
+Let $p$ be a prime, let $\Omega$ be an algebraically closed field of characteristic~$0$, let
+$V$ be a finite-dimensional $\Omega$-vector space, and let $A \le \GL_{\Omega}(V)$ be a
+finite commutative subgroup such that $g^p = 1$ for every $g \in A$. Then
+$|A| \le p^{\dim_{\Omega} V}$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $m = \dim_{\Omega} V$. When $m = 0$, $\GL_{\Omega}(V)$ has
+cardinality $1 = p^0$. Assume now that $m \ge 1$, and pick a nonzero vector $v_0 \in V$.
+
+If every $g \in A$ is a scalar operator $g = \lambda_g \, \mathrm{id}_V$ ($\lambda_g \in \Omega$),
+then $g^p = 1$ and $v_0 \ne 0$ force $\lambda_g^p = 1$, and $g \mapsto \lambda_g$ injects
+$A$ into the root set of $T^p - 1 \in \Omega[T]$, which has size at most $p$. Since
+$m \ge 1$, $|A| \le p \le p^m$.
+
+Otherwise, choose $f \in A$ that is not a scalar multiple of $\mathrm{id}_V$. Because
+$\Omega$ is algebraically closed and $\dim_{\Omega} V = m \ge 1$, the polynomial $T^p - 1$
+annihilates $f$ and splits into linear factors over $\Omega$; taking a minimal non-vanishing
+partial product yields an eigenvalue $\mu \in \Omega$ with $\mu^p = 1$ (in particular
+$\mu \ne 0$) and a nonzero eigenvector $v_1 \in V$ with $f(v_1) = \mu v_1$
+(\leandecl{exists\_eigenvector\_\allowbreak{}of\_pow\_eq\_one}{2829}). Since
+$\mathrm{char}(\Omega) = 0$, $p$ is invertible in $\Omega$, and we may form the Maschke
+averaging operator
+\[
+  P = \frac{1}{p} \sum_{k=0}^{p-1} \mu^{-k} f^k \in \mathrm{End}_{\Omega}(V).
+\]
+Using $f^p = \mathrm{id}_V$ and $\mu^p = 1$, reindexing gives $f \circ P = \mu P$, whence
+$f^k \circ P = \mu^k P$ for all $k \ge 0$ and $P^2 = P$. Set $W_1 = \mathrm{im}(P)$ and
+$W_2 = \ker(P)$. Idempotence of $P$ gives the direct-sum decomposition
+$V = W_1 \oplus W_2$, so $\dim_{\Omega} W_1 + \dim_{\Omega} W_2 = m$. We have
+$P(v_1) = v_1 \ne 0$, so $\dim_{\Omega} W_1 \ge 1$; and since $f = \mu \, \mathrm{id}$ on
+$W_1$ whereas $f$ is not scalar on $V$, we have $W_1 \ne V$ and hence $W_2 \ne \{0\}$, i.e.\
+$\dim_{\Omega} W_2 \ge 1$. Thus both $\dim_{\Omega} W_1$ and $\dim_{\Omega} W_2$ are
+strictly less than $m$.
+
+Because $A$ is commutative, every $g \in A$ commutes with $f$, hence commutes with $P$, and
+therefore maps $W_1$ into $W_1$ and $W_2$ into $W_2$ (with $g^{-1}$ providing the two-sided
+inverses on both subspaces). This defines a group homomorphism
+$\Psi : A \to \GL_{\Omega}(W_1) \times \GL_{\Omega}(W_2)$, which is injective because every
+$v \in V$ splits as $P(v) + (v - P(v)) \in W_1 + W_2$. The projected images
+$A_1 \le \GL_{\Omega}(W_1)$ and $A_2 \le \GL_{\Omega}(W_2)$ are finite commutative subgroups
+of exponent dividing $p$. Applying the induction hypothesis to $W_1$ and $W_2$ gives
+\[
+  |A| \le |A_1 \times A_2| = |A_1| \cdot |A_2|
+  \le p^{\dim_{\Omega} W_1} \cdot p^{\dim_{\Omega} W_2}
+  = p^m. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Non-linearity; \leandecl{not\_\allowbreak{}abstractly\_\allowbreak{}linear\_\allowbreak{}congSL\_fseries}{3127}]\label{prop:nonlin}
+Let $p$ be a prime, let $d \ge 2$, and let $D$ be any commutative integral domain of
+characteristic~$0$. For every integer $n \ge 0$, there is no injective group homomorphism
+$\SL_d^1(\Fp[[X]]) \to \GL_n(D)$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $\varphi : \SL_d^1(\Fp[[X]]) \to \GL_n(D)$ is an injective
+group homomorphism. Using $d \ge 2$, define $\iota : \Fp^{n + 1} \to \SL_d^1(\Fp[[X]])$ from
+the additive group $\Fp^{n + 1}$ by
+\[
+  \iota(c_0, \dots, c_n) = E_{0, 1}\biggl(\sum_{t=0}^n c_t X^{t + 1}\biggr).
+\]
+Since $\sum_{t=0}^n c_t X^{t + 1} \in \overline{\fm}$ and
+$E_{0, 1}(f_1 + f_2) = E_{0, 1}(f_1) E_{0, 1}(f_2)$, the map $\iota$ is a group homomorphism,
+and it is injective because each $c_t$ is recovered as the $X^{t + 1}$-coefficient of the
+$(0, 1)$-entry. Moreover, $\mathrm{char}(\Fp) = p$ implies $\iota(c)^p = \iota(p c) = I_d$
+for all $c \in \Fp^{n + 1}$.
+
+Let $F = \mathrm{Frac}(D)$ be the fraction field of $D$ and $\Omega = \overline{F}$ an
+algebraically closed extension of $F$; since $D$ is a characteristic-$0$ domain, the
+composite $D \hookrightarrow F \hookrightarrow \Omega$ is injective and $\Omega$ has
+characteristic~$0$. Entrywise extension of scalars and identification of $M_n(\Omega)$ with
+$\mathrm{End}_{\Omega}(\Omega^n)$ induce an injective group homomorphism
+$\beta : \GL_n(D) \hookrightarrow \GL_{\Omega}(\Omega^n)$. The image $A$ of the injective
+composite $\beta \circ \varphi \circ \iota : \Fp^{n + 1} \hookrightarrow \GL_{\Omega}(\Omega^n)$
+is a finite commutative subgroup of $\GL_{\Omega}(\Omega^n)$ of cardinality $|A| = p^{n + 1}$
+satisfying $g^p = 1$ for all $g \in A$. Lemma~\ref{lem:prank} applied to $V = \Omega^n$
+($\dim_{\Omega} V = n$) gives $p^{n + 1} \le p^n$, contradicting $p \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-primes} and Corollary~\ref{cor:main}]
+Let $p$ be any prime and set $d = 3$ if $p \ne 3$ and $d = 4$ if $p = 3$. Then $d \ge 3$ and
+$p \nmid d$ (if $p \ne 3$ and $p \mid 3$, primality of $p$ and $3$ would give $p = 3$; if
+$p = 3$, then $3 \nmid 4$). Set $R = \Zp[[X]]$, $G = \SL_d^1(R)$, and $K = \ker(\pi)$ as in
+Proposition~\ref{prop:red}. Part~(1) is established by Lemma~\ref{lem:adic} and the
+preceding remarks; part~(2) combines Propositions~\ref{prop:pro-p} and~\ref{prop:topfg} with
+the continuous embedding $G \hookrightarrow \GL_d(R)$; part~(3) combines
+Propositions~\ref{prop:red} and~\ref{prop:ji}; and part~(4) follows immediately from
+Proposition~\ref{prop:nonlin} applied to $D = \Zp[[X]]$ by composing any putative embedding
+$G / K \hookrightarrow \GL_n(R)$ with the isomorphism $\SL_d^1(\Fp[[X]]) \cong G / K$, which
+also excludes continuous embeddings $G / K \hookrightarrow \GL_n(R)$
+(\leandecl{counterexample\_\allowbreak{}of\_not\_dvd}{3229},
+\leandecl{counterexample\_\allowbreak{}for\_all\_primes}{3297}). Specializing
+Theorem~\ref{thm:all-primes} to $p = 2$ yields Corollary~\ref{cor:main}
+(\leandecl{mathoverflow\_\allowbreak{}443369}{3321}).
+\end{proof}
+
+\section{Discussion and the Open Equal-Characteristic Case}\label{sec:discussion}
+
+Theorem~\ref{thm:all-primes} answers MathOverflow Question~443369~\cite{MO443369} negatively
+for every prime $p$ using the two-dimensional mixed-characteristic complete Noetherian local
+domain $R = \Zp[[X]]$. Because $R$ is compact and has finite residue field $\Fp$ of
+characteristic $p$, the pair $(G, R)$ also satisfies the standing profinite-ring assumptions
+of the prequel question~\cite{MO440941}, and the proof of Lemma~\ref{lem:lie} shows that
+$H = \SL_d^1(\Fp[[X]])$ is in fact hereditarily just-infinite (every open subgroup contains
+some $H_r$ and therefore has only finite proper continuous quotients; see~\cite{KLGP1997}).
+
+Observe that $H = \SL_d^1(\Fp[[X]])$ \emph{is} continuously linear over the quotient ring
+$R / (p) = \Fp[[X]]$, which is itself a complete Noetherian local ring of characteristic
+$p$. Thus the obstruction in Theorem~\ref{thm:all-primes} stems from the change of
+characteristic between $R$ (where $\mathrm{char}(R) = 0$ bounds the elementary abelian
+$p$-rank in $\GL_n(R)$ by $n$) and its quotient $R / (p)$ (where $\mathrm{char}(R / (p)) = p$
+permits infinite elementary abelian $p$-subgroups), showing that linearity over the
+\emph{same} ring $R$ fails to pass to just-infinite quotients.
+
+When $R$ instead has equal characteristic $p$---most notably for $R = \Fp[[t]]$ or
+$R = \F_q[[t]]$, the setting of~\cite{BarneaLarsen1999, JZ2002, JZ2006} and \cite{LubotzkyShalev1994, Pink1998, Zubkov1987}---no
+characteristic drop can occur and the $p$-rank obstruction of
+Section~\ref{sec:nonlin} disappears. Whether every just-infinite continuous quotient of an
+infinite, topologically finitely generated pro-$p$ group linear over $\Fp[[t]]$ is again
+linear over $\Fp[[t]]$ (or over a finite extension thereof) remains an interesting open
+problem.
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+The complete proof of Theorem~\ref{thm:all-primes} and Corollary~\ref{cor:main} has been
+formally verified in Lean~4 (toolchain
+\texttt{leanprover/\allowbreak{}lean4:\allowbreak{}v4.35.0-rc2}) in a single
+self-contained module, \texttt{Mathoverflow443369.lean} (3,357 lines), over 18 fine-grained
+Mathlib modules:
+\begin{quote}\small\raggedright
+\texttt{Data.Nat.Prime.Defs},
+\texttt{FieldTheory.IsAlgClosed.AlgebraicClosure},
+\texttt{GroupTheory.PGroup},
+\texttt{LinearAlgebra.Dimension.Finrank},
+\texttt{LinearAlgebra.Matrix.Transvection},
+\texttt{NumberTheory.Padics.ProperSpace},
+\texttt{NumberTheory.Padics.RingHoms},
+\texttt{RingTheory.AdicCompletion.Basic},
+\texttt{RingTheory.LocalRing.MaximalIdeal.Basic},
+\texttt{RingTheory.Localization.FractionRing},
+\texttt{RingTheory.Noetherian.Defs},
+\texttt{RingTheory.PowerSeries.Ideal},
+\texttt{RingTheory.PowerSeries.Inverse},
+\texttt{RingTheory.PowerSeries.NoZeroDivisors},
+\texttt{Topology.Algebra.ContinuousMonoidHom},
+\texttt{Topology.Algebra.Group.Matrix},
+\texttt{Topology.Algebra.Group.Quotient},
+\texttt{Topology.Algebra.Nonarchimedean.AdicTopology}.
+\end{quote}
+The module compiles with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} set to
+\texttt{false}, \texttt{warningAsError} set to \texttt{true}, and the Mathlib standard
+linter set enabled, with zero \texttt{sorry}, zero custom axioms, zero
+\texttt{native\_decide} or \texttt{decide} calls, and zero heartbeat overrides. An
+independent 87-line pure-Mathlib specification \texttt{Challenge.lean} was verified against
+\texttt{Solution.lean} with Lean's kernel \texttt{comparator} on both exported theorems,
+confirming that each depends solely on the standard axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean} lists the principal
+declarations and line numbers in \texttt{Mathoverflow443369.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results and declarations in
+\texttt{Mathoverflow443369.lean}.}\label{tab:lean}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}r@{}}
+\toprule
+Paper reference & Lean~4 declaration(s) & Line \\
+\midrule
+Problem definitions & \texttt{IsProPGroup}, \texttt{IsTopFinitelyGenerated},
+  \texttt{IsJustInfinite}, \texttt{IsLinearOver} & 69 \\
+Lemma~\ref{lem:adic} & \texttt{mem\_maxIdeal\_pseries\_pow}, \texttt{isAdicComplete\_pseries},
+  \texttt{compactSpace\_pseries}, \texttt{compactSpace\_fseries} & 188 \\
+Proposition~\ref{prop:pro-p} & \texttt{congSL}, \texttt{congSL\_isLinearOver},
+  \texttt{congSL\_topProps}, \texttt{isProPGroup\_congSL\_pseries},
+  \texttt{infinite\_congSL\_pseries} & 644 \\
+Lemma~\ref{lem:gauss} & \texttt{elemSL\_comm\_steinberg}, \texttt{diagSL\_one\_add\_mul},
+  \texttt{congSL\_eq\_top\_of\_elem\_and\_diag} & 1111 \\
+Proposition~\ref{prop:topfg} & \texttt{isTopFinitelyGenerated\_congSL\_pseries} & 1446 \\
+Proposition~\ref{prop:red} & \texttt{redSeries}, \texttt{redCongSL},
+  \texttt{continuous\_redCongSL}, \texttt{surjective\_redCongSL} & 1953 \\
+Lemma~\ref{lem:lead} & \texttt{exists\_exact\_depth}, \texttt{leadMat\_trace\_zero},
+  \texttt{hasDepth\_mul}, \texttt{hasDepth\_comm\_elem} & 2108 \\
+Lemma~\ref{lem:lie} & \texttt{exists\_pure\_root\_in\_normal},
+  \texttt{exists\_any\_traceless\_in\_normal} & 2516 \\
+Proposition~\ref{prop:ji} & \texttt{isJustInfinite\_congSL\_fseries},
+  \texttt{isJustInfinite\_of\_topMulEquiv} & 2696 \\
+Lemma~\ref{lem:prank} & \texttt{exists\_eigenvector\_of\_pow\_eq\_one},
+  \texttt{card\_comm\_exp\_p\_le} & 2881 \\
+Proposition~\ref{prop:nonlin} & \texttt{not\_abstractly\_linear\_congSL\_fseries} & 3127 \\
+Theorem~\ref{thm:all-primes} & \texttt{counterexample\_of\_not\_dvd},
+  \texttt{counterexample\_for\_all\_primes} & 3297 \\
+Corollary~\ref{cor:main} & \texttt{mathoverflow\_443369} & 3321 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{13}
+
+\bibitem{BarneaLarsen1999}
+Y.~Barnea and M.~Larsen, \emph{A non-abelian free pro-$p$ group is not linear over a local
+field}, J.\ Reine Angew.\ Math.\ \textbf{514} (1999), 97--107.
+
+\bibitem{CRZ2025}
+M.~Casals-Ruiz and J.~Zozaya, \emph{Linearity of finitely generated groups over local
+rings}, Proc.\ Edinb.\ Math.\ Soc.\ (2) \textbf{68} (2025), no.~3, 787--794.
+
+\bibitem{DDMS1999}
+J.~D.~Dixon, M.~P.~F.~du~Sautoy, A.~Mann, and D.~Segal, \emph{Analytic Pro-$p$ Groups},
+2nd ed., Cambridge Studies in Advanced Mathematics, vol.~61, Cambridge University Press,
+Cambridge, 1999.
+
+\bibitem{dSSS2000}
+M.~du~Sautoy, D.~Segal, and A.~Shalev (eds.), \emph{New Horizons in Pro-$p$ Groups},
+Progress in Mathematics, vol.~184, Birkh\"auser Boston, Boston, MA, 2000.
+
+\bibitem{JZ2002}
+A.~Jaikin-Zapirain, \emph{On linear just infinite pro-$p$ groups}, J.\ Algebra \textbf{255}
+(2002), no.~2, 392--404.
+
+\bibitem{JZ2006}
+A.~Jaikin-Zapirain, \emph{On linearity of finitely generated $R$-analytic groups}, Math.\
+Z.\ \textbf{253} (2006), no.~2, 333--345.
+
+\bibitem{KLGP1997}
+G.~Klaas, C.~R.~Leedham-Green, and W.~Plesken, \emph{Linear Pro-$p$-Groups of Finite Width},
+Lecture Notes in Mathematics, vol.~1654, Springer-Verlag, Berlin, 1997.
+
+\bibitem{LubotzkyShalev1994}
+A.~Lubotzky and A.~Shalev, \emph{On some $\Lambda$-analytic pro-$p$ groups}, Israel J.\
+Math.\ \textbf{85} (1994), no.~1--3, 307--337.
+
+\bibitem{MO440941}
+MathOverflow user \texttt{Nobody}, \emph{Quotients of pro-$p$ groups that are linear over a
+complete Noetherian local ring}, MathOverflow Question~440941 (February~2023; with an answer
+by Y.~de~Cornulier), \url{https://mathoverflow.net/questions/440941}.
+
+\bibitem{MO443369}
+MathOverflow user \texttt{Nobody}, \emph{Just-infinite quotients of pro-$p$ groups that are
+linear over a complete Noetherian local ring}, MathOverflow Question~443369 (March~2023;
+edited December~2023), \url{https://mathoverflow.net/questions/443369}.
+
+\bibitem{Pink1998}
+R.~Pink, \emph{Compact subgroups of linear algebraic groups}, J.\ Algebra \textbf{206}
+(1998), no.~2, 438--504.
+
+\bibitem{Wilson1998}
+J.~S.~Wilson, \emph{Profinite Groups}, London Mathematical Society Monographs, New Series,
+vol.~19, Clarendon Press, Oxford, 1998.
+
+\bibitem{Zubkov1987}
+A.~N.~Zubkov, \emph{Non-representability of a free non-abelian pro-$p$-group by second-order
+matrices}, Sibirsk.\ Mat.\ Zh.\ \textbf{28} (1987), no.~5, 64--69.
+
+\end{thebibliography}
+
+\end{document}

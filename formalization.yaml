@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Just-Infinite Quotients of Pro-p Groups Linear over Complete Noetherian Local Rings (MathOverflow 443369)"
+  description: >-
+    Unconditional, unified all-prime Lean 4 disproof of MathOverflow question
+    443369 (asked March 2023, edited December 2023), with companion AMS LaTeX
+    paper in paper/mathoverflow_443369.tex. Proves that for every prime p
+    (including p = 2 and p = 3), taking d = 3 when p != 3 and d = 4 when p = 3
+    (so d >= 3 and p does not divide d), the complete Noetherian local integral
+    domain R = Z_p[[X]] of characteristic 0 with maximal ideal m = (p, X) and
+    finite residue field F_p supports the infinite, topologically finitely
+    generated pro-p first congruence subgroup G = SL_d^1(Z_p[[X]]), which embeds
+    continuously into GL_d(R), while its continuous quotient G / K isomorphic to
+    SL_d^1(F_p[[X]]) under entrywise reduction modulo p is just-infinite yet
+    admits no injective group homomorphism (continuous or even abstract) into
+    GL_n(R) for any n >= 0.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.GR", "math.RA"]
+  msc2020: ["20E18", "20G25", "13J10", "20H25"]
+
+sources:
+  - title: "Just-Infinite Quotients of Pro-p Groups Linear over a Complete Noetherian Local Ring"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_443369.tex"
+    relationship: "other"
+    note: "Complete all-prime mixed-characteristic disproof of MathOverflow question 443369 via the congruence-subgroup surjection SL_d^1(Z_p[[X]]) ->> SL_d^1(F_p[[X]]) (d = 3 for p != 3, d = 4 for p = 3), including self-contained proofs of (p, X)-adic completeness and compactness, topological finite generation, uniform sl_d(F_p) Lie generation and just-infiniteness, characteristic-0 elementary abelian p-rank obstruction, discussion of the open equal-characteristic subcase F_p[[t]], and standalone AMS LaTeX paper (paper/mathoverflow_443369.tex, paper/mathoverflow_443369.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Just-infinite quotients of pro-p groups that are linear over a complete Noetherian local ring"
+    contributors:
+      - name: "Nobody (MathOverflow user 149460)"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/443369"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/443369"
+    relationship: "background"
+    note: "MathOverflow question 443369 (asked March 23, 2023; edited December 7, 2023; sequel to MathOverflow question 440941) asking whether every just-infinite quotient of an infinite topologically finitely generated pro-p group linear over a complete Noetherian local ring R must also be linear over R."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "On linear just infinite pro-p groups"
+    authors:
+      - "Andrei Jaikin-Zapirain"
+    id: "https://doi.org/10.1016/S0021-8693(02)00024-8"
+    type: "article"
+    location: "Journal of Algebra 255 (2002), no. 2, 392-404"
+    relationship: "background"
+    note: "Studies just-infinite pro-p groups linear over pro-p rings (especially F_p[[t]]), cited in the comment discussion on MathOverflow question 443369."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On some Lambda-analytic pro-p groups"
+    authors:
+      - "Alexander Lubotzky"
+      - "Aner Shalev"
+    id: "https://doi.org/10.1007/BF02758646"
+    type: "article"
+    location: "Israel Journal of Mathematics 85 (1994), no. 1-3, 307-337"
+    relationship: "background"
+    note: "Foundational theory of pro-p congruence subgroups such as SL_d^1(Z_p[[X]]) over complete Noetherian local pro-p rings."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained, unconditional formalization of the negative
+    resolution of MathOverflow question 443369 and the strengthened all-prime
+    counterexample theorem (every prime p >= 2, including p = 2 and p = 3) over
+    the characteristic-0 complete Noetherian local integral domain Z_p[[X]],
+    excluding both continuous and abstract injective group homomorphisms from
+    G / K into GL_n(Z_p[[X]]) for all n >= 0.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system constructing and formalizing the unified all-prime congruence-subgroup surjection SL_d^1(Z_p[[X]]) ->> SL_d^1(F_p[[X]]), Steinberg/Gaussian topological finite generation, uniform sl_d(F_p) Lie generation, and characteristic-0 Maschke p-rank bound in Lean 4, with independent referee and comparator verification and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 35 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 443369; formalized over 18 minimal Mathlib imports without sorry, decide, native_decide, maxHeartbeats overrides, or non-standard axioms."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents constructed the unified all-prime SL_d^1(Z_p[[X]]) disproof, wrote Mathoverflow443369.lean, and prepared paper/mathoverflow_443369.tex."
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator against an 87-line pure-Mathlib Challenge.lean across both exported theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, Quot.sound), verbatim statement-fidelity audit against MathOverflow question 443369 (with transparent discussion of the open equal-characteristic subcase R = F_p[[t]]), and programmatic declaration-level alignment check against paper/mathoverflow_443369.tex."
+
+alignment:
+  namespace: "Mathoverflow443369"
+  statements:
+    - source: "Corollary 1.2 (paper/mathoverflow_443369.tex); negative resolution of MathOverflow 443369"
+      lean: "Mathoverflow443369.mathoverflow_443369"
+      module: "Mathoverflow443369"
+      status: "proved"
+      note: "Disproves the assertion that every just-infinite continuous quotient G / K of an infinite topologically finitely generated pro-p group G linear over a complete Noetherian local ring R is linear over R."
+    - source: "Theorem 1.1 (paper/mathoverflow_443369.tex); unified all-prime mixed-characteristic counterexample ruling out continuous and abstract linearity"
+      lean: "Mathoverflow443369.counterexample_for_all_primes"
+      module: "Mathoverflow443369"
+      status: "proved"
+      note: "Proves for every prime p (including p = 2 and p = 3) the existence of a characteristic-0 complete Noetherian local domain R = Z_p[[X]], an infinite topologically finitely generated R-linear pro-p group G = SL_d^1(Z_p[[X]]), and a closed normal subgroup K with G / K just-infinite yet admitting no injective group homomorphism into GL_n(R) for any n : Nat."
